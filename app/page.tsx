@@ -1,174 +1,71 @@
 "use client";
 
 import { useState } from "react";
-import { MODES, type Mode } from "@/lib/prompts";
 
 export default function Home() {
-  const [selected, setSelected] = useState<Mode | null>(null);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState("");
-  const [error, setError] = useState("");
 
-  function pickMode(mode: Mode) {
-    setSelected(mode);
-    setInput("");
-    setResult("");
-    setError("");
-  }
-
-  function goBack() {
-    setSelected(null);
-    setInput("");
-    setResult("");
-    setError("");
-  }
-
-  async function ask() {
-    if (!selected || !input.trim()) return;
-    setLoading(true);
-    setError("");
-    setResult("");
-    try {
-      const res = await fetch("/api/gemini", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: selected.buildPrompt(input.trim()) }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "호출에 실패했어요.");
-      } else {
-        setResult(data.text || "");
-      }
-    } catch {
-      setError("네트워크에 문제가 있어요. 잠시 후 다시 시도해주세요.");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const handleCreateImage = () => {
+    console.log("입력값:", input);
+  };
 
   return (
-    <main className="flex-1 w-full">
-      <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-16">
-        {/* 표지 영역 */}
-        <header className="border-t-[6px] border-teal pt-8 pb-6 border-b border-line mb-10">
-          <div className="eyebrow mb-3">바이브코딩 · 6회차 스타터</div>
-          <h1 className="cover-title text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-ink">
-            내 사이트에 <em>AI 심장</em> 달기
+    <main className="min-h-screen bg-white text-gray-900 font-sans">
+      <div className="max-w-2xl mx-auto px-6 py-12 sm:py-20 flex flex-col items-center">
+        {/* 헤더 섹션 */}
+        <header className="text-center mb-10">
+          <h1 
+            className="text-3xl sm:text-4xl font-extrabold mb-4"
+            style={{ color: "#22989D" }}
+          >
+            내가 그리는 한 장면
           </h1>
-          <p className="mt-4 text-muted text-base leading-relaxed">
-            Gemini API · <code>.env</code> · <code>.gitignore</code> 의 첫 만남.
-            오늘은 다섯 가지 AI 미니앱 중 하나를 골라, 한 사이클을 끝까지
-            돌려봅니다.
+          <p className="text-gray-600 text-lg">
+            원하는 풍경을 한국어로 적어보세요
           </p>
         </header>
 
-        {!selected ? (
-          // ========== 5개 모드 선택 화면 ==========
-          <section>
-            <h2 className="text-xl font-bold text-teal mb-2">
-              오늘은 어떤 AI를 만들까요?
-            </h2>
-            <p className="text-muted mb-6 text-sm">
-              하나만 골라도 충분합니다. 시간이 남으면 다른 것도 시도해보세요.
-            </p>
+        {/* 입력 섹션 */}
+        <div className="w-full space-y-6">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="예: 노을 지는 바닷가의 작은 등대"
+            className="w-full h-32 p-4 text-lg border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 transition-all resize-none"
+            style={{ 
+              borderColor: "#e5e7eb",
+              focusRingColor: "#22989D" 
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "#22989D")}
+            onBlur={(e) => (e.target.style.borderColor = "#e5e7eb")}
+          />
+          
+          <button
+            onClick={handleCreateImage}
+            className="w-full py-4 text-xl font-bold text-white rounded-xl shadow-lg transform transition-all active:scale-95 hover:opacity-90"
+            style={{ backgroundColor: "#C84726" }}
+          >
+            그림 만들기
+          </button>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {MODES.map((mode) => (
-                <button
-                  key={mode.id}
-                  className="mode-card"
-                  onClick={() => pickMode(mode)}
-                >
-                  <span className="mode-emoji">{mode.emoji}</span>
-                  <span className="mode-title">{mode.title}</span>
-                  <span className="mode-sub">{mode.subtitle}</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="callout tip mt-8">
-              <b>오늘 가장 중요한 한 줄.</b> 우리는 API 키를 코드에 박지 않습니다.{" "}
-              <code>.env</code> 라는 비밀의 방을 만들고, GitHub에는 절대
-              올라가지 않게 합니다.
-            </div>
-          </section>
-        ) : (
-          // ========== 선택된 모드 작업 화면 ==========
-          <section>
-            <button onClick={goBack} className="btn-ghost mb-6">
-              ← 모드 다시 고르기
-            </button>
-
-            <div className="flex items-start gap-3 mb-1">
-              <span className="text-3xl">{selected.emoji}</span>
-              <div>
-                <h2 className="text-2xl font-bold text-teal leading-tight">
-                  {selected.title}
-                </h2>
-                <p className="text-muted text-sm mt-1">{selected.subtitle}</p>
-              </div>
-            </div>
-
-            <div className="input-block mt-6">
-              <label className="block font-semibold text-ink mb-2">
-                {selected.inputLabel}
-              </label>
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={selected.inputPlaceholder}
-                disabled={loading}
-              />
-              <div className="mt-4 flex items-center gap-3">
-                <button
-                  className="btn-primary"
-                  onClick={ask}
-                  disabled={loading || !input.trim()}
-                >
-                  {loading ? "생각하는 중…" : selected.buttonText}
-                </button>
-                {input.trim() && !loading && (
-                  <button className="btn-ghost" onClick={() => setInput("")}>
-                    지우기
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {error && (
-              <div className="callout danger mt-6">
-                <b>잠깐.</b> {error}
-              </div>
-            )}
-
-            {result && (
-              <div className="mt-8">
-                <h3 className="text-lg font-bold text-teal mb-3">결과</h3>
-                <div className="result-box">{result}</div>
-              </div>
-            )}
-
-            {!result && !error && !loading && (
-              <div className="todo-banner mt-8">
-                <span className="todo-label">개발자 메모</span>
-                <p className="text-sm leading-relaxed">
-                  처음에는 결과가 안 나올 수 있어요.{" "}
-                  <code>app/api/gemini/route.ts</code> 파일을 열어보면{" "}
-                  <b>TODO</b> 자리가 있습니다. 안티그래비티에 힌트 3번 문장을
-                  그대로 부탁하면 코드를 채워줍니다. ✨
-                </p>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* 푸터 */}
-        <footer className="mt-16 pt-6 border-t border-line text-xs text-muted flex justify-between">
-          <span>바이브코딩 6회차 스타터</span>
-          <span>스마택트 Smartact</span>
-        </footer>
+        {/* 이미지 결과 섹션 (자리표시자) */}
+        <div className="w-full mt-12">
+          <div 
+            className="aspect-square w-full flex flex-col items-center justify-center rounded-2xl border-4 border-dashed border-gray-300 bg-gray-50 text-gray-400 p-8 text-center"
+          >
+            <svg 
+              className="w-16 h-16 mb-4 opacity-20" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24" 
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <p className="text-xl font-medium">여기에 그림이 나타나요</p>
+          </div>
+        </div>
       </div>
     </main>
   );
